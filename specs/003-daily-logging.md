@@ -24,10 +24,15 @@ quantity. Remaining amounts are clamped to zero.
 
 ## Edge cases
 
-Unknown food IDs and nonpositive quantities are excluded from summaries.
+Unknown food IDs and nonpositive quantities are excluded from summaries. Rows
+whose food is no longer in the catalog are counted (`DayLog.getUnknownItemCount()`)
+and the Today tab and history day details show a note that they are not
+counted. "Today" comes from `DateProvider` and is re-read on every action and
+resume, so a screen resumed after midnight shows the new day.
 Incrementing a serving uses a transaction compatible with Android API 26.
 
 ## Verification
 
 `SummaryCalculatorTest` covers totals, quantities, and remaining values;
+`TodayViewModelTest` covers actions, the midnight rollover, and orphaned rows;
 `DatabaseHelperTest` covers increments, decrements, deletion, and date isolation.

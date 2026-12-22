@@ -20,12 +20,15 @@ ProteinFiberTracker is an Android application built with Gradle (Groovy DSL), Ja
 
 Base package: `com.simlow.proteinfibertracker`
 
-- `model` — Immutable POJOs (`FoodItem`, `DailyLogEntry`, `DailySummary`)
-- `data` — `DatabaseHelper` and `FoodRepository` (singleton/cached catalog loader)
-- `ui.foods` — Category chips and food grid
-- `ui.today` — Today's active log and goals dialog
-- `ui.history` — Historical date list and summary views
+- `model` — Immutable POJOs and pure logic (`FoodItem`, `DailyLogEntry`, `DailySummary`, `DailyGoals`, `DayLog`, `SummaryCalculator`); no Android dependencies
+- `data` — `DatabaseHelper` (implements `LogStore`), `FoodRepository` (implements `FoodCatalog`, cached catalog loader), `DateProvider` (single source of "today"), `AppExecutors` (single-thread DB executor)
+- `ui` — `MainActivity` (bottom tabs) and `AppViewModelFactory` (production wiring for ViewModels)
+- `ui.foods` — Category chips and food grid (`FoodsViewModel` holds the selected category)
+- `ui.today` — Today's active log and goals dialog (`TodayViewModel` is activity-scoped and shared with Foods)
+- `ui.history` — Paged historical date list and summary views (`HistoryViewModel`)
 - `ui.adapters` — `RecyclerView.Adapter` implementations
+
+Fragments only render ViewModel state; database calls run off the main thread through the injected executor, and tests construct ViewModels with fakes of `LogStore`/`FoodCatalog`/`DateProvider` under `app/src/test`. See `docs/ARCHITECTURE.md`.
 
 ## Source layout
 

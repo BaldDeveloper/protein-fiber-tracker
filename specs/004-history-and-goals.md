@@ -20,15 +20,18 @@ goals, not a snapshot of the goals that applied on each date.
 - History lists dates with logged food, newest first, including today when
   present. Selecting a date shows its foods, quantities, and totals.
 - History shows an empty state when no dates have logged entries.
-- History loads in the background using a single batched log query; loading and
-  database errors are shown in place of the list.
+- History loads in the background in pages of 30 dates (newest first); more
+  pages load as the list is scrolled. Loading and database errors are shown in
+  place of the list.
 
 ## Edge cases
 
 Invalid goal input keeps the dialog open with validation errors. Foods no longer
-in the catalog are omitted from displayed entries and totals.
+in the catalog are omitted from displayed entries and totals and reported as an
+unknown-item note.
 
 ## Verification
 
-`DatabaseHelperTest` covers stored goal updates and date ordering. Add UI tests
+`DatabaseHelperTest` covers stored goal updates and date ordering/paging;
+`HistoryViewModelTest` covers paging and orphaned foods. Add UI tests
 for goal validation and history interaction when extending these flows.

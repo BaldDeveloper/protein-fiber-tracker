@@ -9,12 +9,14 @@ import android.database.sqlite.SQLiteStatement;
 
 import androidx.annotation.NonNull;
 
+import com.simlow.proteinfibertracker.model.DailyGoals;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class DatabaseHelper extends SQLiteOpenHelper {
+public class DatabaseHelper extends SQLiteOpenHelper implements LogStore {
 
     private static final String DB_NAME = "protein_fiber_tracker.db";
     private static final int DB_VERSION = 1;
@@ -59,16 +61,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     @NonNull
-    public double[] getDailyGoals() {
+    @Override
+    public DailyGoals getDailyGoals() {
         SQLiteDatabase db = getReadableDatabase();
         try (Cursor c = db.rawQuery("SELECT protein_goal_g, fiber_goal_g FROM " + TABLE_GOALS + " WHERE id = 1", null)) {
             if (c.moveToFirst()) {
-                return new double[]{c.getDouble(0), c.getDouble(1)};
+                return new DailyGoals(c.getDouble(0), c.getDouble(1));
             }
         }
-        return new double[]{60.0, 40.0};
+        return DailyGoals.DEFAULT;
     }
 
+    @Override
     public void updateDailyGoals(double proteinGoalG, double fiberGoalG) {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -149,11 +153,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     @NonNull
-    public Map<String, Map<String, Integer>> getLogsByDate() {
+    @Override
+    public Map<String, Map<String, Integer>> getLogsByDate(int limit, int offset) {
         Map<String, Map<String, Integer>> result = new LinkedHashMap<>();
         SQLiteDatabase db = getReadableDatabase();
+        // limit/offset are ints, so inlining them is injection-safe.
         try (Cursor cursor = db.rawQuery(
                 "SELECT log_date, food_id, quantity FROM " + TABLE_LOG_ITEMS +
+                        " WHERE log_date IN (SELECT DISTINCT log_date FROM " + TABLE_LOG_ITEMS +
+                        " ORDER BY log_date DESC LIMIT " + Math.max(0, limit) + " OFFSET " + Math.max(0, offset) + ")" +
                         " ORDER BY log_date DESC, id ASC", null)) {
             while (cursor.moveToNext()) {
                 String date = cursor.getString(0);
