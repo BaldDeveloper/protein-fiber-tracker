@@ -1,0 +1,1 @@
+CREATE TABLE user_goals (id INTEGER PRIMARY KEY CHECK (id = 1), protein_goal_g REAL NOT NULL DEFAULT 60.0, fiber_goal_g REAL NOT NULL DEFAULT 40.0);

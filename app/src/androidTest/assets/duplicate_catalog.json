@@ -1,0 +1,7 @@
+{
+  "categories": ["Test"],
+  "foods": [
+    {"id": "test", "name": "First", "protein_g": 1, "fiber_g": 1},
+    {"id": "test", "name": "Second", "protein_g": 1, "fiber_g": 1}
+  ]
+}

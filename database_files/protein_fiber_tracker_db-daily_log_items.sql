@@ -1,0 +1,1 @@
+CREATE TABLE daily_log_items (id INTEGER PRIMARY KEY AUTOINCREMENT, log_date TEXT NOT NULL, food_id TEXT NOT NULL, quantity INTEGER NOT NULL DEFAULT 1, UNIQUE(log_date, food_id));

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ProteinFiberTracker</string>
+
+    <string name="nav_foods">Foods</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_history">History</string>
+
+    <string name="title_foods">Add Foods</string>
+    <string name="title_today">Today\'s Log</string>
+    <string name="title_history">History</string>
+
+    <string name="action_goals">Goals</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_add">Add one serving</string>
+    <string name="action_decrease">Remove one serving</string>
+    <string name="action_remove">Remove food</string>
+
+    <string name="label_protein">Protein</string>
+    <string name="label_fiber">Fiber</string>
+    <string name="label_all">All</string>
+    <string name="summary_values">%1$s / %2$s g</string>
+    <string name="summary_remaining">%1$s g left</string>
+    <string name="summary_goal_met">Goal met ✓</string>
+    <string name="food_nutrients">Protein %1$s · Fiber %2$s</string>
+    <string name="food_in_log">×%1$d today</string>
+    <string name="log_quantity_portion">×%1$d · %2$s</string>
+    <string name="log_totals">Protein %1$s g · Fiber %2$s g</string>
+    <string name="log_empty">Nothing logged yet. Tap a food on the Foods tab to add it.</string>
+    <string name="history_empty">No history yet.</string>
+    <string name="catalog_load_error">Food data could not be loaded. Return to this screen to try again.</string>
+    <string name="history_loading">Loading history…</string>
+    <string name="history_load_error">History could not be loaded. Return to this screen to try again.</string>
+    <string name="history_row_totals">Protein %1$s / %2$s g · Fiber %3$s / %4$s g</string>
+    <string name="history_detail_line">%1$s ×%2$d — %3$s g protein, %4$s g fiber</string>
+    <string name="history_detail_total">Total: %1$s g protein, %2$s g fiber</string>
+
+    <string name="goals_title">Daily goals</string>
+    <string name="goals_protein_hint">Protein goal (g)</string>
+    <string name="goals_fiber_hint">Fiber goal (g)</string>
+    <string name="goals_invalid">Enter a number greater than 0</string>
+</resources>
