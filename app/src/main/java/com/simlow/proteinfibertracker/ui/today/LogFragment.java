@@ -9,28 +9,26 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.simlow.proteinfibertracker.R;
-import com.simlow.proteinfibertracker.data.DatabaseHelper;
 import com.simlow.proteinfibertracker.data.FoodRepository;
 import com.simlow.proteinfibertracker.model.DailyLogEntry;
-import com.simlow.proteinfibertracker.model.SummaryCalculator;
+import com.simlow.proteinfibertracker.model.DayLog;
+import com.simlow.proteinfibertracker.ui.AppViewModelFactory;
 import com.simlow.proteinfibertracker.ui.UiUtils;
 import com.simlow.proteinfibertracker.ui.adapters.LogAdapter;
-
-import java.time.LocalDate;
-import java.util.List;
 
 /** Today's log with remaining protein/fiber and per-item +/-/remove controls. */
 public class LogFragment extends Fragment implements LogAdapter.OnLogActionListener {
 
-    private DatabaseHelper database;
-    private FoodRepository foodRepository;
+    private TodayViewModel viewModel;
     private LogAdapter adapter;
     private View summaryCard;
     private TextView dateText;
+    private TextView unknownItemsText;
     private View emptyText;
     private boolean catalogReady;
 
@@ -43,57 +41,57 @@ public class LogFragment extends Fragment implements LogAdapter.OnLogActionListe
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        database = DatabaseHelper.getInstance(requireContext());
-        foodRepository = FoodRepository.getInstance(requireContext());
-        catalogReady = !UiUtils.showCatalogErrorIfNeeded(view, foodRepository);
+        catalogReady = !UiUtils.showCatalogErrorIfNeeded(view, FoodRepository.getInstance(requireContext()));
         if (!catalogReady) {
             return;
         }
+        viewModel = new ViewModelProvider(requireActivity(),
+                new AppViewModelFactory(requireContext())).get(TodayViewModel.class);
         summaryCard = view.findViewById(R.id.summary);
         dateText = view.findViewById(R.id.date_text);
+        unknownItemsText = view.findViewById(R.id.unknown_items_text);
         emptyText = view.findViewById(R.id.empty_text);
 
         adapter = new LogAdapter(this);
         RecyclerView list = view.findViewById(R.id.log_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(adapter);
+
+        viewModel.getToday().observe(getViewLifecycleOwner(), this::render);
     }
 
     @Override
     public void onResume() {
         super.onResume();
         if (catalogReady) {
-            refresh();
+            viewModel.refresh();
         }
     }
 
     @Override
     public void onIncrease(@NonNull DailyLogEntry entry) {
-        database.incrementFoodServing(LocalDate.now().toString(), entry.getFood().getId());
-        refresh();
+        viewModel.addServing(entry.getFood().getId());
     }
 
     @Override
     public void onDecrease(@NonNull DailyLogEntry entry) {
-        database.decrementFoodServing(LocalDate.now().toString(), entry.getFood().getId());
-        refresh();
+        viewModel.removeServing(entry.getFood().getId());
     }
 
     @Override
     public void onRemove(@NonNull DailyLogEntry entry) {
-        database.removeFood(LocalDate.now().toString(), entry.getFood().getId());
-        refresh();
+        viewModel.removeFood(entry.getFood().getId());
     }
 
-    private void refresh() {
-        String today = LocalDate.now().toString();
-        List<DailyLogEntry> entries = SummaryCalculator.buildEntries(
-                database.getLogForDate(today), foodRepository.getFoodsById());
-        double[] goals = database.getDailyGoals();
-        UiUtils.bindSummaryCard(summaryCard,
-                SummaryCalculator.calculateRemainingMacros(entries, goals[0], goals[1]));
-        dateText.setText(today);
-        adapter.setEntries(entries);
-        emptyText.setVisibility(entries.isEmpty() ? View.VISIBLE : View.GONE);
+    private void render(@NonNull DayLog day) {
+        UiUtils.bindSummaryCard(summaryCard, day.getSummary());
+        dateText.setText(day.getDate());
+        adapter.setEntries(day.getEntries());
+        emptyText.setVisibility(day.getEntries().isEmpty() ? View.VISIBLE : View.GONE);
+        int unknown = day.getUnknownItemCount();
+        unknownItemsText.setVisibility(unknown > 0 ? View.VISIBLE : View.GONE);
+        if (unknown > 0) {
+            unknownItemsText.setText(getString(R.string.unknown_items_note, unknown));
+        }
     }
 }

@@ -1,6 +1,5 @@
 package com.simlow.proteinfibertracker.data;
 
-import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
@@ -13,6 +12,8 @@ import android.database.sqlite.SQLiteDatabase;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+
+import com.simlow.proteinfibertracker.model.DailyGoals;
 
 import org.junit.After;
 import org.junit.Before;
@@ -81,7 +82,7 @@ public class DatabaseHelperTest {
 
     @Test
     public void goalsAndLogPersistAfterReopening() {
-        assertArrayEquals(new double[]{60.0, 40.0}, helper.getDailyGoals(), 0.001);
+        assertEquals(new DailyGoals(60.0, 40.0), helper.getDailyGoals());
         helper.updateDailyGoals(85.0, 30.0);
         helper.incrementFoodServing("2026-01-02", "lentils");
         helper.incrementFoodServing("2026-01-02", "lentils");
@@ -89,7 +90,7 @@ public class DatabaseHelperTest {
         helper.close();
 
         helper = new DatabaseHelper(context);
-        assertArrayEquals(new double[]{85.0, 30.0}, helper.getDailyGoals(), 0.001);
+        assertEquals(new DailyGoals(85.0, 30.0), helper.getDailyGoals());
         assertEquals(Collections.singletonMap("lentils", 2), helper.getLogForDate("2026-01-02"));
         assertEquals(Collections.singletonMap("lentils", 1), helper.getLogForDate("2026-01-01"));
         assertEquals(Arrays.asList("2026-01-02", "2026-01-01"), helper.getLoggedDates());
@@ -121,7 +122,11 @@ public class DatabaseHelperTest {
         helper.incrementFoodServing("2026-01-02", "lentils");
         helper.incrementFoodServing("2026-01-02", "chickpeas");
 
-        Map<String, Map<String, Integer>> logs = helper.getLogsByDate();
+        Map<String, Map<String, Integer>> logs = helper.getLogsByDate(10, 0);
+        assertEquals(Collections.singletonList("2026-01-02"),
+                new ArrayList<>(helper.getLogsByDate(1, 0).keySet()));
+        assertEquals(Collections.singletonList("2026-01-01"),
+                new ArrayList<>(helper.getLogsByDate(1, 1).keySet()));
         assertEquals(Arrays.asList("2026-01-02", "2026-01-01"),
                 Arrays.asList(logs.keySet().toArray(new String[0])));
         assertEquals(Arrays.asList("chickpeas", "lentils"),

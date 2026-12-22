@@ -30,6 +30,27 @@ public final class SummaryCalculator {
         return entries;
     }
 
+    /** Counts logged rows with a positive quantity whose food id is missing from the catalog. */
+    public static int countUnknownItems(@NonNull Map<String, Integer> log,
+                                        @NonNull Map<String, FoodItem> foodsById) {
+        int unknown = 0;
+        for (Map.Entry<String, Integer> row : log.entrySet()) {
+            if (!foodsById.containsKey(row.getKey()) && row.getValue() != null && row.getValue() > 0) {
+                unknown++;
+            }
+        }
+        return unknown;
+    }
+
+    @NonNull
+    public static DayLog buildDayLog(@NonNull String date, @NonNull Map<String, Integer> log,
+                                     @NonNull Map<String, FoodItem> foodsById, @NonNull DailyGoals goals) {
+        List<DailyLogEntry> entries = buildEntries(log, foodsById);
+        return new DayLog(date, entries,
+                calculateRemainingMacros(entries, goals.getProteinG(), goals.getFiberG()),
+                countUnknownItems(log, foodsById));
+    }
+
     @NonNull
     public static DailySummary calculateRemainingMacros(@NonNull List<DailyLogEntry> entries,
                                                         double proteinGoalG, double fiberGoalG) {

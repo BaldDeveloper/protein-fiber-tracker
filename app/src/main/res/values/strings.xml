@@ -30,6 +30,7 @@
     <string name="log_totals">Protein %1$s g · Fiber %2$s g</string>
     <string name="log_empty">Nothing logged yet. Tap a food on the Foods tab to add it.</string>
     <string name="history_empty">No history yet.</string>
+    <string name="unknown_items_note">%1$d logged item(s) are no longer in the food catalog and are not counted.</string>
     <string name="catalog_load_error">Food data could not be loaded. Return to this screen to try again.</string>
     <string name="history_loading">Loading history…</string>
     <string name="history_load_error">History could not be loaded. Return to this screen to try again.</string>

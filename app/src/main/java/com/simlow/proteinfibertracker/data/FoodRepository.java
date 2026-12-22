@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Loads and caches the food catalog from assets/foods.json. */
-public final class FoodRepository {
+public final class FoodRepository implements FoodCatalog {
     private static final String TAG = "FoodRepository";
     private static final String ASSET_NAME = "foods.json";
 

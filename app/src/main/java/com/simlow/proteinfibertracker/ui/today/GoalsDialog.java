@@ -10,25 +10,29 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.simlow.proteinfibertracker.R;
-import com.simlow.proteinfibertracker.data.DatabaseHelper;
+import com.simlow.proteinfibertracker.model.DailyGoals;
 import com.simlow.proteinfibertracker.ui.UiUtils;
 
 /** Dialog for editing the daily protein and fiber goals. */
 public final class GoalsDialog {
 
+    public interface OnGoalsSaved {
+        void onGoalsSaved(double proteinG, double fiberG);
+    }
+
     private GoalsDialog() {
     }
 
-    public static void show(@NonNull Context context, @NonNull DatabaseHelper database, @NonNull Runnable onSaved) {
+    /** Shows the goals editor; {@code onSave} receives validated positive grams. */
+    public static void show(@NonNull Context context, @NonNull DailyGoals current, @NonNull OnGoalsSaved onSave) {
         View content = LayoutInflater.from(context).inflate(R.layout.dialog_goals, null);
         TextInputEditText proteinInput = content.findViewById(R.id.protein_goal_input);
         TextInputEditText fiberInput = content.findViewById(R.id.fiber_goal_input);
         TextInputLayout proteinLayout = content.findViewById(R.id.protein_goal_layout);
         TextInputLayout fiberLayout = content.findViewById(R.id.fiber_goal_layout);
 
-        double[] goals = database.getDailyGoals();
-        proteinInput.setText(UiUtils.formatGrams(goals[0]));
-        fiberInput.setText(UiUtils.formatGrams(goals[1]));
+        proteinInput.setText(UiUtils.formatGrams(current.getProteinG()));
+        fiberInput.setText(UiUtils.formatGrams(current.getFiberG()));
 
         androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.goals_title)
@@ -45,9 +49,8 @@ public final class GoalsDialog {
                     proteinLayout.setError(protein > 0 ? null : context.getString(R.string.goals_invalid));
                     fiberLayout.setError(fiber > 0 ? null : context.getString(R.string.goals_invalid));
                     if (protein > 0 && fiber > 0) {
-                        database.updateDailyGoals(protein, fiber);
                         dialog.dismiss();
-                        onSaved.run();
+                        onSave.onGoalsSaved(protein, fiber);
                     }
                 }));
         dialog.show();

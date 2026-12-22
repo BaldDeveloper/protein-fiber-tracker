@@ -8,38 +8,34 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.simlow.proteinfibertracker.R;
-import com.simlow.proteinfibertracker.data.DatabaseHelper;
 import com.simlow.proteinfibertracker.data.FoodRepository;
-import com.simlow.proteinfibertracker.model.DailyLogEntry;
-import com.simlow.proteinfibertracker.model.DailySummary;
-import com.simlow.proteinfibertracker.model.FoodItem;
-import com.simlow.proteinfibertracker.model.SummaryCalculator;
+import com.simlow.proteinfibertracker.model.DailyGoals;
+import com.simlow.proteinfibertracker.model.DayLog;
+import com.simlow.proteinfibertracker.ui.AppViewModelFactory;
 import com.simlow.proteinfibertracker.ui.UiUtils;
 import com.simlow.proteinfibertracker.ui.adapters.FoodGridAdapter;
 import com.simlow.proteinfibertracker.ui.today.GoalsDialog;
+import com.simlow.proteinfibertracker.ui.today.TodayViewModel;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /** Category chips + food grid; tapping a food adds one serving to today's log. */
 public class FoodsFragment extends Fragment {
 
-    private static final String STATE_CATEGORY = "selected_category";
     private static final int GRID_SPAN_COUNT = 2;
 
-    private DatabaseHelper database;
-    private FoodRepository foodRepository;
+    private TodayViewModel todayViewModel;
+    private FoodsViewModel foodsViewModel;
     private FoodGridAdapter adapter;
     private View summaryCard;
-    private String selectedCategory;
     private boolean catalogReady;
 
     @Nullable
@@ -51,46 +47,50 @@ public class FoodsFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        database = DatabaseHelper.getInstance(requireContext());
-        foodRepository = FoodRepository.getInstance(requireContext());
-        catalogReady = !UiUtils.showCatalogErrorIfNeeded(view, foodRepository);
+        catalogReady = !UiUtils.showCatalogErrorIfNeeded(view, FoodRepository.getInstance(requireContext()));
         if (!catalogReady) {
             return;
         }
-        selectedCategory = savedInstanceState != null ? savedInstanceState.getString(STATE_CATEGORY) : null;
+        AppViewModelFactory factory = new AppViewModelFactory(requireContext());
+        todayViewModel = new ViewModelProvider(requireActivity(), factory).get(TodayViewModel.class);
+        foodsViewModel = new ViewModelProvider(this, factory).get(FoodsViewModel.class);
 
         summaryCard = view.findViewById(R.id.summary);
-        view.findViewById(R.id.goals_button).setOnClickListener(v ->
-                GoalsDialog.show(requireContext(), database, this::refreshSummaryAndBadges));
+        view.findViewById(R.id.goals_button).setOnClickListener(v -> {
+            DayLog day = todayViewModel.getToday().getValue();
+            DailyGoals current = day != null
+                    ? new DailyGoals(day.getSummary().getProteinGoalG(), day.getSummary().getFiberGoalG())
+                    : DailyGoals.DEFAULT;
+            GoalsDialog.show(requireContext(), current, todayViewModel::saveGoals);
+        });
 
-        adapter = new FoodGridAdapter(this::onFoodClicked);
+        adapter = new FoodGridAdapter(food -> todayViewModel.addServing(food.getId()));
         RecyclerView list = view.findViewById(R.id.food_list);
         list.setLayoutManager(new GridLayoutManager(requireContext(), GRID_SPAN_COUNT));
         list.setAdapter(adapter);
 
         setUpCategoryChips(view.findViewById(R.id.category_chips));
-        showFoodsForSelectedCategory();
+        foodsViewModel.getVisibleFoods().observe(getViewLifecycleOwner(), adapter::setFoods);
+        todayViewModel.getToday().observe(getViewLifecycleOwner(), day -> {
+            UiUtils.bindSummaryCard(summaryCard, day.getSummary());
+            adapter.setQuantities(day.getQuantitiesByFoodId());
+        });
     }
 
     @Override
     public void onResume() {
         super.onResume();
         if (catalogReady) {
-            refreshSummaryAndBadges();
+            todayViewModel.refresh();
         }
-    }
-
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putString(STATE_CATEGORY, selectedCategory);
     }
 
     private void setUpCategoryChips(@NonNull ChipGroup group) {
         LayoutInflater inflater = LayoutInflater.from(requireContext());
+        String selectedCategory = foodsViewModel.getSelectedCategory().getValue();
         List<String> labels = new ArrayList<>();
         labels.add(null);
-        labels.addAll(foodRepository.getCategories());
+        labels.addAll(foodsViewModel.getCategories());
         for (String category : labels) {
             Chip chip = (Chip) inflater.inflate(R.layout.item_category_chip, group, false);
             chip.setId(View.generateViewId());
@@ -104,33 +104,8 @@ public class FoodsFragment extends Fragment {
                 return;
             }
             Chip checked = chipGroup.findViewById(checkedIds.get(0));
-            selectedCategory = (String) checked.getTag();
-            showFoodsForSelectedCategory();
+            foodsViewModel.selectCategory((String) checked.getTag());
         });
-    }
-
-    private void showFoodsForSelectedCategory() {
-        List<FoodItem> visible = new ArrayList<>();
-        for (FoodItem food : foodRepository.getFoods()) {
-            if (selectedCategory == null || selectedCategory.equals(food.getCategory())) {
-                visible.add(food);
-            }
-        }
-        adapter.setFoods(visible);
-    }
-
-    private void onFoodClicked(@NonNull FoodItem food) {
-        database.incrementFoodServing(LocalDate.now().toString(), food.getId());
-        refreshSummaryAndBadges();
-    }
-
-    private void refreshSummaryAndBadges() {
-        Map<String, Integer> log = database.getLogForDate(LocalDate.now().toString());
-        List<DailyLogEntry> entries = SummaryCalculator.buildEntries(log, foodRepository.getFoodsById());
-        double[] goals = database.getDailyGoals();
-        DailySummary summary = SummaryCalculator.calculateRemainingMacros(entries, goals[0], goals[1]);
-        UiUtils.bindSummaryCard(summaryCard, summary);
-        adapter.setQuantities(log);
     }
 
     private static boolean equalsNullable(@Nullable String a, @Nullable String b) {
