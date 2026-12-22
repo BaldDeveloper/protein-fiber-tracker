@@ -15,3 +15,7 @@
 /captures
 .externalNativeBuild
 .cxx
+
+*.apk
+*.aab
+.env
