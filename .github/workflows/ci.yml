@@ -24,5 +24,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
       - name: Unit tests, lint, and debug build
         run: ./gradlew testDebugUnitTest lint assembleDebug
