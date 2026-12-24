@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'com.simlow.proteinfibertracker'
+    namespace 'com.balddeveloper.proteinfibertracker'
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.simlow.proteinfibertracker"
+        applicationId "com.balddeveloper.proteinfibertracker"
         minSdk 26
         targetSdk 36
         versionCode 1

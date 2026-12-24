@@ -12,7 +12,7 @@
             android:supportsRtl="true"
             android:theme="@style/Theme.ProteinFiberTracker">
         <activity
-                android:name="com.simlow.proteinfibertracker.ui.MainActivity"
+                android:name="com.balddeveloper.proteinfibertracker.ui.MainActivity"
                 android:exported="true"
                 android:label="@string/app_name"
                 android:theme="@style/Theme.ProteinFiberTracker"

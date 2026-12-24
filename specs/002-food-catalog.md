@@ -18,9 +18,10 @@ add servings to my daily log.
 
 ## Acceptance criteria
 
-- The catalog loads with unique IDs and matching drawable resources.
-- Category selection filters the visible foods; All shows the entire catalog.
-- A food card displays its portion and protein/fiber information.
+- [x] The catalog loads with unique IDs and matching drawable resources.
+- [x] Category selection filters the visible foods; All shows the entire catalog.
+- [x] A food card displays its portion and protein/fiber information.
+- [x] Food images show their full content without cropping.
 
 ## Edge cases
 

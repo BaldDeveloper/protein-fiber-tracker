@@ -14,11 +14,11 @@ ProteinFiberTracker is an Android application built with Gradle (Groovy DSL), Ja
 - **Persistence:** Built-in `android.database.sqlite.SQLiteOpenHelper` (`DatabaseHelper`) for user data (`user_goals`, `daily_log_items`), and static `app/src/main/assets/foods.json` parsed via `org.json` for the 60-item food catalog. Do not add Room, Retrofit, or third-party ORM dependencies.
 - **Extensibility:** Design navigation, fragments, and database tables so future modules (`Water`, `Exercise`) plug into the existing bottom-tab navigation and date-keyed (`YYYY-MM-DD`) storage pattern cleanly.
 - **Specifications:** Keep feature specifications and acceptance criteria in `specs/` when introducing a spec-driven process. Keep non-runtime reference materials in `artifacts/`.
-- **Schema changes:** `database_files/*.sql` is the canonical definition of the current table schemas; these files are not executed by the app. Mirror changes in `DatabaseHelper.onCreate()` and, for existing installations, a versioned `onUpgrade()` migration. Cover schema creation and upgrades in `app/src/androidTest/java/com/simlow/proteinfibertracker/data/DatabaseHelperTest.java`.
+- **Schema changes:** `database_files/*.sql` is the canonical definition of the current table schemas; these files are not executed by the app. Mirror changes in `DatabaseHelper.onCreate()` and, for existing installations, a versioned `onUpgrade()` migration. Cover schema creation and upgrades in `app/src/androidTest/java/com/balddeveloper/proteinfibertracker/data/DatabaseHelperTest.java`.
 
 ### Package Structure
 
-Base package: `com.simlow.proteinfibertracker`
+Base package: `com.balddeveloper.proteinfibertracker`
 
 - `model` — Immutable POJOs and pure logic (`FoodItem`, `DailyLogEntry`, `DailySummary`, `DailyGoals`, `DayLog`, `SummaryCalculator`); no Android dependencies
 - `data` — `DatabaseHelper` (implements `LogStore`), `FoodRepository` (implements `FoodCatalog`, cached catalog loader), `DateProvider` (single source of "today"), `AppExecutors` (single-thread DB executor)

@@ -19,7 +19,7 @@
 - [ ] `DatabaseHelper.onCreate()` mirrors the new schema.
 - [ ] `DATABASE_VERSION` bumped and a versioned `onUpgrade()` migration
       preserves existing user data.
-- [ ] `app/src/androidTest/java/com/simlow/proteinfibertracker/data/DatabaseHelperTest.java`
+- [ ] `app/src/androidTest/java/com/balddeveloper/proteinfibertracker/data/DatabaseHelperTest.java`
       covers fresh creation and upgrade from the previous version.
 
 ## Pull requests
