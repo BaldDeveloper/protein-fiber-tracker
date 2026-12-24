@@ -43,5 +43,7 @@ Fragments only render ViewModel state; database calls run off the main thread th
 - Keep model classes small, immutable where practical, and validate data at the repository boundary.
 - Use `DatabaseHelper` for SQLite schema/connection management and `FoodRepository` for data access.
 - Do not commit generated build output, local configuration, credentials, or secrets.
+- Check `artifacts/improvements/` when selecting or prioritizing future work;
+  update the relevant task files as implementation status or priorities change.
 - After source changes, run `./gradlew testDebugUnitTest lint assembleDebug` (on Windows: `gradlew.bat testDebugUnitTest lint assembleDebug`). This is the same command CI runs (`.github/workflows/ci.yml`, JDK 17).
 - Instrumented tests (e.g. `DatabaseHelperTest`) need an emulator or device and are not run in CI: `./gradlew connectedAndroidTest`.
